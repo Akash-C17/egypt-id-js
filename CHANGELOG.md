@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.23.0 — 2026-12-27
+
+- Add `isBornOnWeekend(id)` helper that returns whether a valid Egyptian National ID holder was born on a weekend (Saturday or Sunday, UTC), or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #63!
+
 ## v1.22.0 — 2026-12-27
 
 - Add `wasBornInLeapYear(id)` helper that returns whether a valid Egyptian National ID holder was born in a leap year, or `null` for invalid IDs. Thanks @rajumuke-dev for this contribution in PR #59!
