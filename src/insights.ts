@@ -68,3 +68,33 @@ export function validateEgyptIdDetailed(
   const info = errors.length === 0 ? parseEgyptId(normalized, referenceDate) : null;
   return { valid: errors.length === 0, normalized, errors, info };
 }
+
+export interface AgeBreakdown { years: number; months: number; days: number; totalDays: number }
+
+/**
+ * Exact age as years + months + days (UTC calendar arithmetic), plus the
+ * total number of days lived. Returns `null` for invalid IDs or a
+ * reference date before the birth date. Feb 29 births roll to Mar 1 in
+ * non-leap years, matching `getAge`.
+ */
+export function getAgeBreakdown(
+  nationalId: string,
+  referenceDate: Date = new Date(),
+): AgeBreakdown | null {
+  const info = tryParseEgyptId(nationalId, referenceDate);
+  if (!info) return null;
+  const [by, bm, bd] = info.birthDate.split('-').map(Number) as [number, number, number];
+  const ry = referenceDate.getUTCFullYear();
+  const rm = referenceDate.getUTCMonth() + 1;
+  const rd = referenceDate.getUTCDate();
+  let years = ry - by; let months = rm - bm; let days = rd - bd;
+  if (days < 0) {
+    months -= 1;
+    // days in the month before the reference month
+    days += new Date(Date.UTC(ry, rm - 1, 0)).getUTCDate();
+  }
+  if (months < 0) { years -= 1; months += 12; }
+  const totalDays = Math.round(
+    (Date.UTC(ry, rm - 1, rd) - Date.UTC(by, bm - 1, bd)) / 86_400_000);
+  return { years, months, days, totalDays };
+}

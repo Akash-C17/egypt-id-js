@@ -26,3 +26,6 @@ export type { GovernorateInfo } from './governorates.js';
 
 export { validateEgyptIdDetailed } from './insights.js';
 export type { EgyptIdErrorCode, EgyptIdValidationError, EgyptIdValidationResult } from './insights.js';
+
+export { getAgeBreakdown } from './insights.js';
+export type { AgeBreakdown } from './insights.js';
