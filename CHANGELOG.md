@@ -78,6 +78,4 @@
 ## v1.1.0 — 2026-12-25
 
 - Add `maskEgyptId` helper for safely displaying Egyptian National IDs, with tests and README documentation. Thanks to @aaas72 for this contribution in PR #3!
-## v1.19.0 — 2026-12-27
 
-- Add `getSerialNumber(id)` helper that returns the serial number digits of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @rajumuke-dev for 
