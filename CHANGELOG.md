@@ -3,7 +3,7 @@
 ## v1.25.0 — 2026-12-27
 
 - Add `isMale(id)` helper that returns whether a valid Egyptian National ID holder is male, or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #77!
-- Add `isBornInGovernorate(id, code)` helper that returns whether a valid Egyptian National ID holder was born in the given governorate, or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #78!
+- Add `isBornInGovernorate(id, code)` helper that returns whether a valid Egyptian National ID holder was born in the given governorate code, or `false` for invalid IDs or codes. Thanks @mahabub407 for this contribution in PR #78!
 - Add `getAgeInDays(id, referenceDate?)` helper that returns the age in whole UTC days, or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #79!
 - Add `getAgeInMonths(id, referenceDate?)` helper that returns the completed months of age, or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #81!
 - Add `getBirthMonthName(id, locale?)` helper that returns the birth month name in English or Arabic, or `null` for invalid IDs and other locales. Thanks @mahabub407 for this contribution in PR #82!
