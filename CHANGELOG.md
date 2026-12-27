@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.27.0 — 2026-12-27
+
+- Add `isBornInYear(id, year)` helper that returns true if the birth year matches, or `null` for invalid IDs or years. Thanks @Devesh-Yadav10 for this contribution in PR #89!
+
+- Add `isBornOnDayOfMonth(id, day)` helper that returns true if the birth day matches, or `false` for invalid IDs or days. Thanks @namanraii for this contribution in PR #93!
+
 ## v1.26.0 — 2026-12-27
 
 - Add `getBirthSeason(id)` helper that returns the season of birth ('winter' Dec–Feb, 'spring' Mar–May, 'summer' Jun–Aug, 'autumn' Sep–Nov), or `null` for invalid IDs. Thanks @LokeshBalaji-11 for this contribution in PR #86!
