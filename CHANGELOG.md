@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.19.0 — 2026-12-27
+
+- Add `getSerialNumber(id)` helper that returns the serial number digits of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @rajumuke-dev for this contribution in PR #55!
+
 ## v1.18.0 — 2026-12-26
 
 - Add `isBornInCentury(id, century)` helper matching two-digit century codes 19/20, false for invalid IDs/codes. Thanks @IrisBud for this contribution in PR #41!
@@ -74,3 +78,6 @@
 ## v1.1.0 — 2026-12-25
 
 - Add `maskEgyptId` helper for safely displaying Egyptian National IDs, with tests and README documentation. Thanks to @aaas72 for this contribution in PR #3!
+## v1.19.0 — 2026-12-27
+
+- Add `getSerialNumber(id)` helper that returns the serial number digits of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @rajumuke-dev for 
