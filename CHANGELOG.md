@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.20.0 — 2026-12-27
+
+- Add `getBirthQuarter(id)` helper that returns the calendar quarter of birth (1-4), or `null` for invalid IDs. Thanks @TariQMah for this contribution in PR #57!
+
 ## v1.19.0 — 2026-12-27
 
 - Add `getSerialNumber(id)` helper that returns the serial number digits of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @rajumuke-dev for this contribution in PR #55!
