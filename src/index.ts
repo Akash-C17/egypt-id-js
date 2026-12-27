@@ -35,3 +35,5 @@ export type { EgyptIdBatchSummary } from './insights.js';
 
 export { findDuplicateEgyptIds } from './insights.js';
 export type { DuplicateEgyptId } from './insights.js';
+
+export { formatBirthDate } from './insights.js';

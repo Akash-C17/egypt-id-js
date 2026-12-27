@@ -157,3 +157,25 @@ export function findDuplicateEgyptIds(ids: string[]): DuplicateEgyptId[] {
     .filter(([, indexes]) => indexes.length > 1)
     .map(([id, indexes]) => ({ id, count: indexes.length, indexes }));
 }
+
+/**
+ * Format the encoded birth date for display via `Intl.DateTimeFormat`
+ * (default Arabic/Egypt, e.g. "١٥ يناير ١٩٩٩"). Returns `null` for invalid
+ * IDs instead of throwing. Pass any BCP-47 locale / Intl options.
+ */
+export function formatBirthDate(
+  nationalId: string,
+  locale: string = 'ar-EG',
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' },
+  referenceDate: Date = new Date(),
+): string | null {
+  const info = tryParseEgyptId(nationalId, referenceDate);
+  if (!info) return null;
+  const [y, m, d] = info.birthDate.split('-').map(Number) as [number, number, number];
+  try {
+    return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
+      .format(new Date(Date.UTC(y, m - 1, d)));
+  } catch {
+    return null;
+  }
+}
