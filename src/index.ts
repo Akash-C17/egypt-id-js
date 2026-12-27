@@ -18,6 +18,7 @@ export {
   getNextBirthdayAge,
   getNextBirthdayDate,
   getSerialNumber,
+  getZodiacSign,
   isAdult,
   isBirthdayToday,
   isBornOnWeekend,
@@ -35,6 +36,7 @@ export {
 } from './parse.js';
 export type { EgyptIdAgeGroup, EgyptIdGender, EgyptIdInfo, MaskEgyptIdOptions } from './parse.js';
 export { EGYPT_GOVERNORATES, getGovernorate } from './governorates.js';
+export type { EgyptIdZodiacSign } from './parse.js';
 export type { GovernorateInfo } from './governorates.js';
 export type { EgyptIdMonthLocale } from './parse.js';
 
