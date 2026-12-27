@@ -109,6 +109,18 @@ getSerialNumber('29901150101234'); // '012'
 getSerialNumber('invalid'); // null
 ```
 
+### `wasBornInLeapYear(id: string): boolean | null`
+
+Returns `true` when the birth year is a leap year and `false` otherwise, or `null` instead of throwing when the ID is invalid.
+
+```ts
+import { wasBornInLeapYear } from '@mohmad-dev/egypt-id-js';
+
+wasBornInLeapYear('30002290101234'); // true (2000-02-29)
+wasBornInLeapYear('29901150101234'); // false (1999)
+wasBornInLeapYear('invalid'); // null
+```
+
 ### `getAgeGroup(id: string, referenceDate?: Date): 'child' | 'teen' | 'adult' | 'senior' | null`
 
 Returns `'child'` (under 13), `'teen'` (13-17), `'adult'` (18-59) or `'senior'` (60+) as of `referenceDate` (defaults to today), or `null` instead of throwing when the ID is invalid.
