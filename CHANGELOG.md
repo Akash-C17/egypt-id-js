@@ -87,6 +87,3 @@
 
 - Add `maskEgyptId` helper for safely displaying Egyptian National IDs, with tests and README documentation. Thanks to @aaas72 for this contribution in PR #3!
 
-## v1.21.0 — 2026-12-27
-
-- Add `getAgeGroup(id)` helper that returns the age group of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @rajumuke-dev for 
