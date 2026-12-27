@@ -19,6 +19,7 @@ export {
   isBirthdayToday,
   isBornOnWeekend,
   isBornInCentury,
+  isFemale,
   isValidEgyptId,
   maskEgyptId,
   normalizeEgyptId,
