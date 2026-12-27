@@ -161,6 +161,20 @@ isBornOnWeekend('30001170101234'); // false (Monday, 2000-01-17)
 isBornOnWeekend('invalid'); // null
 ```
 
+### `isBornOnDayOfMonth(id: string, day: number): boolean`
+
+Returns `true` when the ID is valid and the birth day of the month equals `day` (1–31), and `false` for non-matching days, invalid IDs, or invalid day values.
+
+```ts
+import { isBornOnDayOfMonth } from '@mohmad-dev/egypt-id-js';
+
+// Fabricated IDs, for demonstration only.
+isBornOnDayOfMonth('29901150101234', 15); // true (1999-01-15)
+isBornOnDayOfMonth('29901150101234', 20); // false
+isBornOnDayOfMonth('invalid', 15); // false
+isBornOnDayOfMonth('29901150101234', 32); // false
+```
+
 ### `getAgeGroup(id: string, referenceDate?: Date): 'child' | 'teen' | 'adult' | 'senior' | null`
 
 Returns `'child'` (under 13), `'teen'` (13-17), `'adult'` (18-59) or `'senior'` (60+) as of `referenceDate` (defaults to today), or `null` instead of throwing when the ID is invalid.
