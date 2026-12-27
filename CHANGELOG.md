@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.24.0 — 2026-12-27
+
+- Add `getBirthWeekday(id)` helper that returns the weekday of birth of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #64!
+- Add `getGovernorateCode(id)` helper that returns the governorate code of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #65!
+- Add `isFemale(id)` helper that returns whether a valid Egyptian National ID holder is female, or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #66!
+
 ## v1.23.0 — 2026-12-27
 
 - Add `isBornOnWeekend(id)` helper that returns whether a valid Egyptian National ID holder was born on a weekend (Saturday or Sunday, UTC), or `null` for invalid IDs. Thanks @mahabub407 for this contribution in PR #63!
