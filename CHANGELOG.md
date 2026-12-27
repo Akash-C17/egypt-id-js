@@ -114,8 +114,3 @@
 ## v1.1.0 — 2026-12-25
 
 - Add `maskEgyptId` helper for safely displaying Egyptian National IDs, with tests and README documentation. Thanks to @aaas72 for this contribution in PR #3!
-
-## v1.26.0 — 2026-12-27
-
-- Add `getBirthSeason(id)` helper that returns the season of birth ('winter' Dec–Feb, 'spring' Mar–May, 'summer' Jun–Aug, 'autumn' Sep–Nov), or `null` for invalid IDs. Thanks @LokeshBalaji-11 for this contribution in PR #86!
-- Add `getBirthWeekdayName(id, locale?)` helper that returns the birth weekday name in English or Arabic, or `null` for invalid IDs and other locales. Thanks @Shubham-Mohite7 for this contribution in PR 
