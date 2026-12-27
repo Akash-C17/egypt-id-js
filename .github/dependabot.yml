@@ -7,6 +7,17 @@ updates:
     groups:
       dev-dependencies:
         patterns: ['*']
+    # Major bumps of the dev toolchain are handled manually for now:
+    # vitest 5 / tsup 9 require Node 22+ while CI still tests Node 18/20,
+    # and TypeScript 7 ships no compiler API, which breaks tsup's dts build.
+    # Minor and patch updates still flow through the group above.
+    ignore:
+      - dependency-name: 'vitest'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'tsup'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:
