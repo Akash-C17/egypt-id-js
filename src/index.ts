@@ -12,6 +12,7 @@ export {
   getBirthQuarter,
   getBirthSeason,
   getBirthWeekday,
+  getBirthWeekdayName,
   getBirthYear,
   getDaysUntilNextBirthday,
   getGender,
@@ -39,7 +40,7 @@ export type { EgyptIdAgeGroup, EgyptIdBirthSeason, EgyptIdGender, EgyptIdInfo, M
 export { EGYPT_GOVERNORATES, getGovernorate } from './governorates.js';
 export type { EgyptIdZodiacSign } from './parse.js';
 export type { GovernorateInfo } from './governorates.js';
-export type { EgyptIdMonthLocale } from './parse.js';
+export type { EgyptIdMonthLocale, EgyptIdWeekdayLocale } from './parse.js';
 
 export { validateEgyptIdDetailed } from './insights.js';
 export type { EgyptIdErrorCode, EgyptIdValidationError, EgyptIdValidationResult } from './insights.js';
