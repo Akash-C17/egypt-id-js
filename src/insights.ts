@@ -98,3 +98,40 @@ export function getAgeBreakdown(
     (Date.UTC(ry, rm - 1, rd) - Date.UTC(by, bm - 1, bd)) / 86_400_000);
   return { years, months, days, totalDays };
 }
+
+export interface EgyptIdBatchSummary {
+  total: number; valid: number; invalid: number;
+  byGender: { male: number; female: number };
+  byGovernorate: Record<string, number>;
+  averageAge: number | null; minAge: number | null; maxAge: number | null;
+  adults: number; minors: number;
+}
+
+/** Aggregate a batch of IDs (e.g. a registration import) in one pass. */
+export function summarizeEgyptIds(
+  ids: string[],
+  referenceDate: Date = new Date(),
+): EgyptIdBatchSummary {
+  const summary: EgyptIdBatchSummary = {
+    total: ids.length, valid: 0, invalid: 0,
+    byGender: { male: 0, female: 0 }, byGovernorate: {},
+    averageAge: null, minAge: null, maxAge: null, adults: 0, minors: 0,
+  };
+  let ageSum = 0;
+  for (const id of ids) {
+    const info = tryParseEgyptId(id, referenceDate);
+    if (!info) { summary.invalid += 1; continue; }
+    summary.valid += 1;
+    summary.byGender[info.gender] += 1;
+    summary.byGovernorate[info.governorateEn] =
+      (summary.byGovernorate[info.governorateEn] ?? 0) + 1;
+    ageSum += info.age;
+    summary.minAge = summary.minAge === null ? info.age : Math.min(summary.minAge, info.age);
+    summary.maxAge = summary.maxAge === null ? info.age : Math.max(summary.maxAge, info.age);
+    if (info.age >= 18) summary.adults += 1; else summary.minors += 1;
+  }
+  if (summary.valid > 0) {
+    summary.averageAge = Math.round((ageSum / summary.valid) * 100) / 100;
+  }
+  return summary;
+}

@@ -29,3 +29,6 @@ export type { EgyptIdErrorCode, EgyptIdValidationError, EgyptIdValidationResult 
 
 export { getAgeBreakdown } from './insights.js';
 export type { AgeBreakdown } from './insights.js';
+
+export { summarizeEgyptIds } from './insights.js';
+export type { EgyptIdBatchSummary } from './insights.js';
