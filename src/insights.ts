@@ -179,3 +179,46 @@ export function formatBirthDate(
     return null;
   }
 }
+
+/**
+ * Compare two IDs by age: negative when `a` is older, positive when `b`
+ * is older, 0 for the same birth date. Invalid IDs sort after valid ones;
+ * two invalid IDs compare equal.
+ */
+export function compareEgyptIdAge(
+  a: string, b: string, referenceDate: Date = new Date(),
+): number {
+  const ia = tryParseEgyptId(a, referenceDate);
+  const ib = tryParseEgyptId(b, referenceDate);
+  if (!ia && !ib) return 0;
+  if (!ia) return 1;
+  if (!ib) return -1;
+  return ia.birthDate < ib.birthDate ? -1 : ia.birthDate > ib.birthDate ? 1 : 0;
+}
+
+/**
+ * Return the normalized IDs sorted oldest-first (or youngest-first with
+ * `order: 'youngest-first'`). Invalid entries are kept, in their original
+ * relative order, at the end. The input array is not mutated.
+ */
+export function sortEgyptIdsByAge(
+  ids: string[],
+  referenceDate: Date = new Date(),
+  order: 'oldest-first' | 'youngest-first' = 'oldest-first',
+): string[] {
+  const decorated = ids.map((raw, index) => ({
+    id: typeof raw === 'string' ? normalizeEgyptId(raw) : '',
+    info: tryParseEgyptId(raw, referenceDate),
+    index,
+  }));
+  decorated.sort((x, y) => {
+    if (!x.info && !y.info) return x.index - y.index;
+    if (!x.info) return 1;
+    if (!y.info) return -1;
+    const byBirth = x.info.birthDate < y.info.birthDate ? -1
+      : x.info.birthDate > y.info.birthDate ? 1 : 0;
+    const directed = order === 'oldest-first' ? byBirth : -byBirth;
+    return directed !== 0 ? directed : x.index - y.index;
+  });
+  return decorated.map((d) => d.id);
+}

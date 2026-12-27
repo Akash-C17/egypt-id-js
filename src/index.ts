@@ -37,3 +37,5 @@ export { findDuplicateEgyptIds } from './insights.js';
 export type { DuplicateEgyptId } from './insights.js';
 
 export { formatBirthDate } from './insights.js';
+
+export { compareEgyptIdAge, sortEgyptIdsByAge } from './insights.js';
