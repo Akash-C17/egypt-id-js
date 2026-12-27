@@ -32,3 +32,6 @@ export type { AgeBreakdown } from './insights.js';
 
 export { summarizeEgyptIds } from './insights.js';
 export type { EgyptIdBatchSummary } from './insights.js';
+
+export { findDuplicateEgyptIds } from './insights.js';
+export type { DuplicateEgyptId } from './insights.js';

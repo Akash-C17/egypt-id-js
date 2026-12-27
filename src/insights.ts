@@ -135,3 +135,25 @@ export function summarizeEgyptIds(
   }
   return summary;
 }
+
+export interface DuplicateEgyptId { id: string; count: number; indexes: number[] }
+
+/**
+ * Find IDs that repeat in a batch after normalization, so the same person
+ * typed once with Western digits and once with Eastern Arabic digits (or
+ * with spaces/dashes) is still caught. Only 14-digit normalized values are
+ * considered; results are ordered by first occurrence.
+ */
+export function findDuplicateEgyptIds(ids: string[]): DuplicateEgyptId[] {
+  const seen = new Map<string, number[]>();
+  ids.forEach((raw, index) => {
+    if (typeof raw !== 'string') return;
+    const id = normalizeEgyptId(raw);
+    if (!/^\d{14}$/.test(id)) return;
+    const list = seen.get(id);
+    if (list) list.push(index); else seen.set(id, [index]);
+  });
+  return [...seen.entries()]
+    .filter(([, indexes]) => indexes.length > 1)
+    .map(([id, indexes]) => ({ id, count: indexes.length, indexes }));
+}
