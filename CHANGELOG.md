@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.22.0 — 2026-12-27
+
+- Add `wasBornInLeapYear(id)` helper that returns whether a valid Egyptian National ID holder was born in a leap year, or `null` for invalid IDs. Thanks @rajumuke-dev for this contribution in PR #59!
+
 ## v1.21.0 — 2026-12-27
 
 - Add `getAgeGroup(id)` helper that returns the age group of a valid Egyptian National ID holder, or `null` for invalid IDs. Thanks @rajumuke-dev for this contribution in PR #58!
