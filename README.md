@@ -636,6 +636,95 @@ EGYPT_GOVERNORATES['01']; // { ar: 'القاهرة', en: 'Cairo' }
 Object.entries(EGYPT_GOVERNORATES); // all 28 [code, { ar, en }] pairs, e.g. for a <select>
 ```
 
+## Zod schemas (`/zod` subpath)
+
+If your app already uses [Zod](https://zod.dev) (v3.23+ or v4), import
+ready-made schemas from the `/zod` subpath. Zod is an **optional peer
+dependency**: the main entry stays zero-dependency, and nothing changes
+for non-Zod users.
+
+```bash
+npm install @mohmad-dev/egypt-id-js zod
+```
+
+```ts
+import { z } from 'zod';
+import { egyptIdSchema, egyptIdInfoSchema } from '@mohmad-dev/egypt-id-js/zod';
+
+// String in -> normalized 14-digit string out.
+// Arabic-Indic digits (٠١٢٣), spaces and dashes are accepted.
+const nationalId = egyptIdSchema();
+nationalId.parse('٢٩٩٠١١٥٠١٠١٢٣٤'); // '29901150101234'
+
+// Age gate + Arabic error messages:
+const adultId = egyptIdSchema({ minAge: 18, lang: 'ar' });
+
+// String in -> parsed EgyptIdInfo out:
+const info = egyptIdInfoSchema().parse('29901150101234');
+// { id, birthDate: '1999-01-15', century: 1900, governorateCode: '01',
+//   governorateAr: 'القاهرة', governorateEn: 'Cairo', gender: 'male', age: 27 }
+```
+
+Options for both schemas: `lang` (`'en'` | `'ar'`, default `'en'`),
+`minAge`, `maxAge`, `referenceDate` (defaults to today on every parse),
+and `messages` — per-code message overrides (`{minAge}` / `{maxAge}`
+placeholders are filled in for the age messages):
+
+```ts
+const schema = egyptIdSchema({
+  minAge: 21,
+  messages: {
+    'invalid-length': 'National ID must be exactly 14 digits.',
+    'too-young': 'You must be {minAge} or older to register.',
+  },
+});
+```
+
+Every issue carries a stable machine-readable code in
+`issue.params.egyptIdCode` — the core codes (`empty`, `non-digit`,
+`invalid-length`, `invalid-century`, `invalid-date`, `future-date`,
+`unknown-governorate`, `invalid-reference-date`) plus `too-young` /
+`too-old` from the age gate — so you can map codes to your own copy
+instead of using the built-in messages.
+
+### React Hook Form
+
+```tsx
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { egyptIdSchema } from '@mohmad-dev/egypt-id-js/zod';
+
+const formSchema = z.object({
+  name: z.string().min(2),
+  // Stored value is always the normalized 14-digit ID,
+  // even if the user types Arabic-Indic digits.
+  nationalId: egyptIdSchema({ minAge: 18, lang: 'ar' }),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export function RegistrationForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
+
+  return (
+    <form onSubmit={handleSubmit((values) => console.log(values))}>
+      <input {...register('name')} />
+      <input {...register('nationalId')} inputMode="numeric" dir="ltr" />
+      {errors.nationalId && <p>{errors.nationalId.message}</p>}
+      <button type="submit">Register</button>
+    </form>
+  );
+}
+```
+
+See [`examples/zod-form.mjs`](examples/zod-form.mjs) for a runnable
+Node example.
+
 ## Examples
 
 Runnable, dependency-free examples live in [`examples/`](examples/README.md):

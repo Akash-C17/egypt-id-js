@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.29.0 — 2026-12-28
+
+- Add `@mohmad-dev/egypt-id-js/zod` subpath with `egyptIdSchema` and
+  `egyptIdInfoSchema` for Zod users (optional peer dependency
+  `zod ^3.23.0 || ^4.0.0`; the main entry remains zero-dependency).
+  Schemas accept Arabic-Indic digits/spaces/dashes, output the normalized
+  14-digit ID (or the parsed `EgyptIdInfo`), support `minAge`/`maxAge`
+  gates, English/Arabic messages with per-code overrides, and expose the
+  stable error code as `issue.params.egyptIdCode`.
+
 ## v1.28.1 — 2026-12-28
 
 - Docs/metadata: expanded npm keywords and description, and added
