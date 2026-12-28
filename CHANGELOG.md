@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.30.1 — 2026-12-29
+
+- Dual ESM/CJS types for the root export: `import` resolves
+  `dist/index.d.ts` and `require` resolves `dist/index.cjs` with
+  `dist/index.d.cts`, so CommonJS TypeScript consumers under
+  `moduleResolution: node16`/`nodenext` no longer get ESM declarations
+  masquerading as CJS. (The `./zod` subpath already had dual types.)
+
 ## v1.30.0 — 2026-12-29
 
 - Add `getEgyptIdErrorMessage(code, locale = 'en')`: ready-to-show English
