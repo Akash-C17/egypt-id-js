@@ -80,6 +80,69 @@ describe('egyptIdSchema', () => {
     }
   });
 
+  it('falls back to English for inherited-property and invalid lang values', () => {
+    // Regression: MESSAGES[lang] on an object literal resolves
+    // 'constructor'/'toString'/'__proto__' through Object.prototype,
+    // which used to crash with a TypeError on the first error message
+    // instead of returning a failed safeParse. Only reachable from
+    // untyped JS or a cast, hence the casts below.
+    const badLangs = [
+      'constructor',
+      'toString',
+      'hasOwnProperty',
+      'valueOf',
+      '__proto__',
+      'fr',
+      'EN',
+      '',
+    ] as unknown as Array<'en' | 'ar'>;
+    for (const lang of badLangs) {
+      const schema = egyptIdSchema({ referenceDate: REF, lang });
+      const result = schema.safeParse('2990115');
+      expect(result.success).toBe(false);
+      expect(codes(result)).toEqual(['invalid-length']);
+      if (!result.success) {
+        expect(result.error.issues[0]?.message).toBe(
+          'National ID must be 14 digits.',
+        );
+      }
+      // A valid ID still parses; the bad lang must not break the happy path.
+      expect(schema.parse(VALID)).toBe(VALID);
+    }
+  });
+
+  it('falls back to English for age-gate messages with a bad lang', () => {
+    const dayBefore = new Date(Date.UTC(2026, 0, 14));
+    const schema = egyptIdSchema({
+      minAge: 18,
+      referenceDate: dayBefore,
+      lang: 'constructor' as unknown as 'en',
+    });
+    const result = schema.safeParse('30801150101234');
+    expect(result.success).toBe(false);
+    expect(codes(result)).toEqual(['too-young']);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe(
+        'You must be at least 18 years old.',
+      );
+    }
+  });
+
+  it('falls back to English in egyptIdInfoSchema with a bad lang', () => {
+    const schema = egyptIdInfoSchema({
+      referenceDate: REF,
+      lang: '__proto__' as unknown as 'en',
+    });
+    const result = schema.safeParse('29901159901234');
+    expect(result.success).toBe(false);
+    expect(codes(result)).toEqual(['unknown-governorate']);
+    if (!result.success) {
+      expect(result.error.issues[0]?.message).toBe(
+        'National ID contains an unknown governorate code.',
+      );
+    }
+  });
+
   it('lets messages overrides win over both languages', () => {
     const schema = egyptIdSchema({
       referenceDate: REF,

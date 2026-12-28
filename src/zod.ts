@@ -33,7 +33,11 @@ export type { EgyptIdErrorCode, EgyptIdInfo };
 export type EgyptIdZodErrorCode = EgyptIdErrorCode | 'too-young' | 'too-old';
 
 export interface EgyptIdSchemaOptions {
-  /** Language of the default error messages. Defaults to `'en'`. */
+  /**
+   * Language of the default error messages. Defaults to `'en'`.
+   * An unrecognized value (only possible from untyped JS) falls back
+   * to `'en'` instead of throwing during validation.
+   */
   lang?: 'en' | 'ar';
   /** Reject IDs whose owner is younger than this many years (`too-young`). */
   minAge?: number;
@@ -104,7 +108,13 @@ function check(
   ctx: z.RefinementCtx,
   options: EgyptIdSchemaOptions,
 ): EgyptIdInfo | null {
-  const lang = options.lang ?? 'en';
+  // Own-property check, not a bare lookup: MESSAGES is an object literal,
+  // so an untyped lang like 'constructor' or '__proto__' would otherwise
+  // resolve through Object.prototype and crash on the first error message.
+  const lang =
+    options.lang !== undefined && Object.hasOwn(MESSAGES, options.lang)
+      ? options.lang
+      : 'en';
   const message = (code: EgyptIdZodErrorCode): string =>
     (options.messages?.[code] ?? MESSAGES[lang][code])
       .replace('{minAge}', String(options.minAge ?? ''))
