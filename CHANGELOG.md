@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.28.0 — 2026-12-28
 
 - Fix: an invalid `referenceDate` no longer produces `age: NaN` with
   `isValidEgyptId` returning `true`. `parseEgyptId` throws a `TypeError`;
