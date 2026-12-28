@@ -75,6 +75,54 @@ export function validateEgyptIdDetailed(
   return { valid: errors.length === 0, normalized, errors, info };
 }
 
+export type EgyptIdErrorLocale = 'en' | 'ar';
+
+/**
+ * Canonical end-user messages for every `EgyptIdErrorCode`, in English
+ * and Arabic. The `Record<EgyptIdErrorCode, string>` type makes this
+ * exhaustive: adding a new error code without messages for it is a
+ * compile error. Wording matches the table in
+ * `examples/zod-react-hook-form.md`.
+ */
+const EGYPT_ID_ERROR_MESSAGES: Record<EgyptIdErrorLocale, Record<EgyptIdErrorCode, string>> = {
+  en: {
+    empty: 'National ID is required.',
+    'non-digit': 'National ID must contain digits only.',
+    'invalid-length': 'National ID must be 14 digits.',
+    'invalid-century': 'National ID must start with 2 or 3.',
+    'invalid-date': 'The birth date in this ID is not a real date.',
+    'future-date': 'The birth date in this ID is in the future.',
+    'unknown-governorate': 'The governorate code in this ID is not recognized.',
+    'invalid-reference-date': 'Could not validate the ID right now.',
+  },
+  ar: {
+    empty: 'الرقم القومي مطلوب.',
+    'non-digit': 'يجب أن يحتوي الرقم القومي على أرقام فقط.',
+    'invalid-length': 'يجب أن يكون الرقم القومي 14 رقماً.',
+    'invalid-century': 'يجب أن يبدأ الرقم القومي بـ 2 أو 3.',
+    'invalid-date': 'تاريخ الميلاد في هذا الرقم غير صحيح.',
+    'future-date': 'تاريخ الميلاد في هذا الرقم في المستقبل.',
+    'unknown-governorate': 'كود المحافظة في هذا الرقم غير معروف.',
+    'invalid-reference-date': 'تعذّر التحقق من الرقم القومي الآن.',
+  },
+};
+
+/**
+ * Return a ready-to-show message for a `validateEgyptIdDetailed` error
+ * code, in English (`'en'`, the default) or Arabic (`'ar'`), so forms
+ * don't each hand-write the same translation table. Returns `null` for
+ * unknown codes or locales and never throws. Messages never echo the
+ * ID itself, so they are safe to display and log.
+ */
+export function getEgyptIdErrorMessage(
+  code: unknown,
+  locale: unknown = 'en',
+): string | null {
+  if (locale !== 'en' && locale !== 'ar') return null;
+  if (typeof code !== 'string') return null;
+  return EGYPT_ID_ERROR_MESSAGES[locale][code as EgyptIdErrorCode] ?? null;
+}
+
 export interface AgeBreakdown { years: number; months: number; days: number; totalDays: number }
 
 /**

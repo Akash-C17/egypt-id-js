@@ -69,6 +69,7 @@ describe('public API surface (stability contract)', () => {
       'getBirthWeekdayName',
       'getBirthYear',
       'getDaysUntilNextBirthday',
+      'getEgyptIdErrorMessage',
       'getGender',
       'getGovernorate',
       'getGovernorateCode',

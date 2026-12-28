@@ -44,8 +44,8 @@ export type { EgyptIdZodiacSign } from './parse.js';
 export type { GovernorateInfo } from './governorates.js';
 export type { EgyptIdMonthLocale, EgyptIdWeekdayLocale } from './parse.js';
 
-export { validateEgyptIdDetailed } from './insights.js';
-export type { EgyptIdErrorCode, EgyptIdValidationError, EgyptIdValidationResult } from './insights.js';
+export { getEgyptIdErrorMessage, validateEgyptIdDetailed } from './insights.js';
+export type { EgyptIdErrorCode, EgyptIdErrorLocale, EgyptIdValidationError, EgyptIdValidationResult } from './insights.js';
 
 export { getAgeBreakdown } from './insights.js';
 export type { AgeBreakdown } from './insights.js';

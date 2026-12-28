@@ -834,6 +834,26 @@ is not part of the stable API (see
 [docs/api-stability.md](docs/api-stability.md)). On success `errors` is
 empty and `info` holds the same `EgyptIdInfo` as `parseEgyptId`.
 
+### `getEgyptIdErrorMessage(code, locale?): string | null`
+
+Ready-to-show message for a `validateEgyptIdDetailed` error code, in
+English (`'en'`, the default) or Arabic (`'ar'`) — so your form does
+not hand-write the same translation table as every other app. Returns
+`null` for unknown codes or locales, never throws, and messages never
+echo the ID itself:
+
+```ts
+import { getEgyptIdErrorMessage, validateEgyptIdDetailed } from '@mohmad-dev/egypt-id-js';
+
+const result = validateEgyptIdDetailed('123');
+if (!result.valid) {
+  getEgyptIdErrorMessage(result.errors[0].code, 'ar');
+  // 'يجب أن يكون الرقم القومي 14 رقماً.'
+  getEgyptIdErrorMessage(result.errors[0].code);
+  // 'National ID must be 14 digits.'
+}
+```
+
 ### `getAgeBreakdown(id: string, referenceDate?: Date): AgeBreakdown | null`
 
 Exact age split into years + months + days, plus total days lived, or
