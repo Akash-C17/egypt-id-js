@@ -120,7 +120,13 @@ export function getEgyptIdErrorMessage(
 ): string | null {
   if (locale !== 'en' && locale !== 'ar') return null;
   if (typeof code !== 'string') return null;
-  return EGYPT_ID_ERROR_MESSAGES[locale][code as EgyptIdErrorCode] ?? null;
+  // Own-property check only: a plain lookup would resolve inherited
+  // Object.prototype members ("constructor", "toString", "__proto__",
+  // ...) and return them instead of null for unknown codes.
+  const messages = EGYPT_ID_ERROR_MESSAGES[locale];
+  return Object.hasOwn(messages, code)
+    ? messages[code as EgyptIdErrorCode]
+    : null;
 }
 
 export interface AgeBreakdown { years: number; months: number; days: number; totalDays: number }

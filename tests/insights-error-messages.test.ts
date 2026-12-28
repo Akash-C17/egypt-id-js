@@ -46,6 +46,34 @@ describe('getEgyptIdErrorMessage', () => {
     expect(() => getEgyptIdErrorMessage(Symbol('x'))).not.toThrow();
   });
 
+  it('returns null for inherited Object.prototype keys, not the member', () => {
+    // Regression: a plain `MESSAGES[locale][code]` lookup resolved
+    // Object.prototype members, returning e.g. the Object constructor
+    // function for code "constructor" instead of null.
+    const inheritedKeys = [
+      'constructor',
+      'toString',
+      'toLocaleString',
+      'hasOwnProperty',
+      'isPrototypeOf',
+      'propertyIsEnumerable',
+      'valueOf',
+      '__proto__',
+      '__defineGetter__',
+      '__defineSetter__',
+      '__lookupGetter__',
+      '__lookupSetter__',
+    ];
+    for (const key of inheritedKeys) {
+      expect(getEgyptIdErrorMessage(key), key).toBeNull();
+      expect(getEgyptIdErrorMessage(key, 'en'), key).toBeNull();
+      expect(getEgyptIdErrorMessage(key, 'ar'), key).toBeNull();
+      // Inherited keys are not valid locales either.
+      expect(getEgyptIdErrorMessage('empty', key), key).toBeNull();
+    }
+    expect(getEgyptIdErrorMessage('empty')).toBe('National ID is required.');
+  });
+
   it('messages never echo digits from an input ID', () => {
     const fabricated = '29902309901234';
     for (const code of ALL_CODES) {
