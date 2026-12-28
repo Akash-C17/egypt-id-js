@@ -1,32 +1,57 @@
 # @mohmad-dev/egypt-id-js
 
+[![npm version](https://img.shields.io/npm/v/%40mohmad-dev%2Fegypt-id-js?style=flat-square)](https://www.npmjs.com/package/@mohmad-dev/egypt-id-js)
+[![npm downloads](https://img.shields.io/npm/dw/%40mohmad-dev%2Fegypt-id-js?style=flat-square)](https://www.npmjs.com/package/@mohmad-dev/egypt-id-js)
 [![CI](https://img.shields.io/github/actions/workflow/status/mohmad-dev/egypt-id-js/ci.yml?branch=main&label=tests&style=flat-square)](https://github.com/mohmad-dev/egypt-id-js/actions)
+[![types](https://img.shields.io/npm/types/%40mohmad-dev%2Fegypt-id-js?style=flat-square)](https://www.npmjs.com/package/@mohmad-dev/egypt-id-js)
+[![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen?style=flat-square)](package.json)
 [![License](https://img.shields.io/github/license/mohmad-dev/egypt-id-js?style=flat-square)](LICENSE)
 
-Zero-dependency TypeScript parser and validator for **14-digit Egyptian National IDs** (birth date, century, governorate, gender, age, and Eastern Arabic digit support).
+Zero-dependency TypeScript parser and validator for **14-digit Egyptian
+National IDs** — birth date, age, gender, and governorate (Arabic +
+English names) from one call, with Arabic-Indic digit input (`٠١٢٣…`)
+handled for you. Works in Node.js, browsers, and Next.js/React/Express
+apps; no network calls, IDs never leave your process.
 
-> **Scope:** this is *structural* validation only. The final check digit is
-> not verified (its algorithm is not publicly documented) and a well-formed
-> ID is not proof that it was ever issued. See [Limitations](#limitations).
->
+- **Real validation, not a regex:** real calendar birth dates (Feb 30 is
+  rejected), no future birth dates, known governorate codes only.
+- **Form-ready errors:** `validateEgyptIdDetailed` returns stable error
+  codes you can map to Arabic or English messages.
+- **Messy input welcome:** Arabic-Indic and extended Arabic-Indic digits,
+  spaces, dashes, and bidi marks from copy-pasted Arabic text.
+- **Typed and tree-shakeable:** ESM + CommonJS + TypeScript types,
+  `sideEffects: false`, Node.js 18+.
+- **Honest scope:** structural validation only — the final check digit
+  is not verified (its algorithm is not publicly documented), so a
+  well-formed ID is not proof it was ever issued. See
+  [Limitations](#limitations).
+
 > Companion Laravel package: **[mohmad-dev/laravel-egypt-id](https://github.com/mohmad-dev/laravel-egypt-id)**
 >
 > [التوثيق بالعربية](README.ar.md) · [Examples](examples/README.md) ·
-> [API stability](docs/api-stability.md)
+> [ID format](docs/id-format.md) · [API stability](docs/api-stability.md)
+
+[Installation](#installation) · [Quick start](#quick-start) ·
+[Why not just a regex?](#why-not-just-a-regex) · [Examples](#examples) ·
+[Zod schemas](#zod-schemas-zod-subpath) · [API](#api) · [FAQ](#faq)
 
 ## Installation
 
 ```bash
 npm install @mohmad-dev/egypt-id-js
+# or: pnpm add @mohmad-dev/egypt-id-js
+# or: yarn add @mohmad-dev/egypt-id-js
+# or: bun add @mohmad-dev/egypt-id-js
 ```
 
-## Usage
+## Quick start
 
 ```ts
 import { isValidEgyptId, parseEgyptId } from '@mohmad-dev/egypt-id-js';
 
 isValidEgyptId('29901150101234'); // true
-isValidEgyptId('29902300101234'); // false (Feb 30)
+isValidEgyptId('29902300101234'); // false — February 30 is not a real date
+isValidEgyptId('٢٩٩٠١١٥٠١٠١٢٣٤'); // true — Arabic-Indic digits work too
 
 // All IDs in this README are synthetic examples.
 parseEgyptId('29901150101234', new Date(Date.UTC(2026, 11, 24)));
@@ -41,6 +66,255 @@ parseEgyptId('29901150101234', new Date(Date.UTC(2026, 11, 24)));
 //   age: 27
 // }
 ```
+
+Need to tell the user *why* an ID failed? `validateEgyptIdDetailed`
+never throws and returns stable, machine-readable error codes:
+
+```ts
+import { validateEgyptIdDetailed } from '@mohmad-dev/egypt-id-js';
+
+validateEgyptIdDetailed('29902309901234');
+// {
+//   valid: false,
+//   normalized: '29902309901234',
+//   errors: [
+//     { code: 'invalid-date', message: 'Birth date 1999-02-30 is not a real calendar date.' },
+//     { code: 'unknown-governorate', message: 'Unknown governorate code "99".' },
+//   ],
+//   info: null,
+// }
+```
+
+Using [Zod](https://zod.dev)? Since v1.29.0 there is a ready-made schema
+in the `./zod` subpath (Zod is an optional peer dependency — the main
+entry stays zero-dependency):
+
+```ts
+import { egyptIdSchema } from '@mohmad-dev/egypt-id-js/zod';
+
+const nationalId = egyptIdSchema({ minAge: 18, lang: 'ar' });
+nationalId.parse('٢٩٩٠١١٥٠١٠١٢٣٤'); // '29901150101234' (normalized)
+```
+
+See [Zod schemas](#zod-schemas-zod-subpath) for the full options and a
+React Hook Form example.
+
+CommonJS works too: `const { parseEgyptId } = require('@mohmad-dev/egypt-id-js');`
+
+## Why not just a regex?
+
+`/^[23]\d{13}$/` is where most codebases start — and it accepts IDs that
+cannot exist, while rejecting real users who type on an Arabic keyboard:
+
+| Case | Regex | `@mohmad-dev/egypt-id-js` |
+| --- | --- | --- |
+| `29902300101234` (born Feb 30) | ✅ passes | ❌ `invalid-date` |
+| Birth date in the future | ✅ passes | ❌ `future-date` |
+| Governorate code `99` (doesn't exist) | ✅ passes | ❌ `unknown-governorate` |
+| `٢٩٩٠١١٥٠١٠١٢٣٤` (Arabic-Indic digits) | ❌ fails | ✅ normalized, then validated |
+| `299 0115 01 01234` (spaces/dashes, copy-paste) | ❌ fails | ✅ normalized, then validated |
+| Bidi control marks from an Arabic page/PDF | ❌ fails | ✅ stripped, then validated |
+| Birth date, age, gender, governorate | hand-roll it | `parseEgyptId(...)` |
+| Age gate that flips on the exact birthday | hand-roll it | `isAdult(id, 18)` |
+| Error message per failure, in Arabic | hand-roll it | stable codes from `validateEgyptIdDetailed` |
+| Safe display in logs/admin tables | hand-roll it | `maskEgyptId(id)` → `299*********34` |
+| Duplicates typed in two digit systems | hand-roll it | `findDuplicateEgyptIds(ids)` |
+
+One honest limit, shared by every structural validator: the final check
+digit is **not** verified, because its algorithm is not publicly
+documented. A well-formed ID can still be fabricated — treat a pass as
+"plausible", never as proof of identity. See [Limitations](#limitations).
+
+## Examples
+
+Runnable, dependency-free examples live in [`examples/`](examples/README.md):
+form validation with Arabic error messages, auditing a CSV/spreadsheet
+import (rejected rows, duplicates, summary), a framework-free API
+handler with an 18+ age gate that never echoes the full ID, and a Zod
+form example ([`examples/zod-form.mjs`](examples/zod-form.mjs)).
+
+### Next.js Server Action
+
+Validate on the server, return stable error codes, and never echo the
+full ID back:
+
+```ts
+// app/actions.ts
+'use server';
+
+import { isAdult, maskEgyptId, validateEgyptIdDetailed } from '@mohmad-dev/egypt-id-js';
+
+export async function register(_prev: unknown, formData: FormData) {
+  const nationalId = String(formData.get('nationalId') ?? '');
+  const result = validateEgyptIdDetailed(nationalId);
+
+  if (!result.valid || !result.info) {
+    // Map codes to your own messages, e.g. 'invalid-date' -> 'تاريخ الميلاد غير صحيح'
+    return { ok: false, codes: result.errors.map((e) => e.code) };
+  }
+  if (!isAdult(result.info.id, 18)) {
+    return { ok: false, codes: ['under-age'] };
+  }
+
+  // result.info.birthDate / governorateAr / gender are ready to prefill or store.
+  return { ok: true, maskedId: maskEgyptId(result.info.id) };
+}
+```
+
+### React Hook Form + Zod
+
+See [React Hook Form](#react-hook-form) under Zod schemas below — the
+`egyptIdSchema({ minAge: 18, lang: 'ar' })` schema drops straight into a
+`zodResolver`, and the stored value is always the normalized 14-digit ID
+even if the user types Arabic-Indic digits.
+
+### Express middleware
+
+```ts
+import type { NextFunction, Request, Response } from 'express';
+import { isAdult, validateEgyptIdDetailed, type EgyptIdInfo } from '@mohmad-dev/egypt-id-js';
+
+/** Reject requests whose `nationalId` is not a well-formed Egyptian National ID. */
+export function requireEgyptId(minAge?: number) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const nationalId = (req.body as { nationalId?: unknown })?.nationalId;
+    if (typeof nationalId !== 'string') {
+      return res.status(400).json({ error: 'nationalId is required' });
+    }
+
+    const result = validateEgyptIdDetailed(nationalId);
+    if (!result.valid || !result.info) {
+      return res.status(422).json({
+        error: 'invalid national id',
+        codes: result.errors.map((e) => e.code),
+      });
+    }
+    if (minAge !== undefined && !isAdult(result.info.id, minAge)) {
+      return res.status(403).json({ error: `must be ${minAge} or older` });
+    }
+
+    // Parsed fields for downstream handlers. Treat as personal data:
+    // do not log res.locals.egyptId.id unmasked — use maskEgyptId.
+    res.locals.egyptId = result.info satisfies EgyptIdInfo;
+    next();
+  };
+}
+
+// app.post('/register', requireEgyptId(18), handler);
+```
+
+### Laravel / PHP
+
+Using Laravel on the backend? The companion package
+**[mohmad-dev/laravel-egypt-id](https://github.com/mohmad-dev/laravel-egypt-id)**
+validates the same IDs server-side in PHP, so your API and frontend
+agree on what is well-formed.
+
+### Validating a form field (no framework)
+
+```ts
+import { parseEgyptId } from '@mohmad-dev/egypt-id-js';
+
+function validateNationalId(value: string): string | null {
+  try {
+    const result = parseEgyptId(value);
+    // Prefill the form from the ID:
+    // result.birthDate, result.governorateAr, result.gender
+    return null; // valid
+  } catch {
+    return 'الرقم القومي غير صحيح';
+  }
+}
+```
+
+## Zod schemas (`/zod` subpath)
+
+If your app already uses [Zod](https://zod.dev) (v3.23+ or v4), import
+ready-made schemas from the `/zod` subpath. Zod is an **optional peer
+dependency**: the main entry stays zero-dependency, and nothing changes
+for non-Zod users.
+
+```bash
+npm install @mohmad-dev/egypt-id-js zod
+```
+
+```ts
+import { z } from 'zod';
+import { egyptIdSchema, egyptIdInfoSchema } from '@mohmad-dev/egypt-id-js/zod';
+
+// String in -> normalized 14-digit string out.
+// Arabic-Indic digits (٠١٢٣), spaces and dashes are accepted.
+const nationalId = egyptIdSchema();
+nationalId.parse('٢٩٩٠١١٥٠١٠١٢٣٤'); // '29901150101234'
+
+// Age gate + Arabic error messages:
+const adultId = egyptIdSchema({ minAge: 18, lang: 'ar' });
+
+// String in -> parsed EgyptIdInfo out:
+const info = egyptIdInfoSchema().parse('29901150101234');
+// { id, birthDate: '1999-01-15', century: 1900, governorateCode: '01',
+//   governorateAr: 'القاهرة', governorateEn: 'Cairo', gender: 'male', age: 27 }
+```
+
+Options for both schemas: `lang` (`'en'` | `'ar'`, default `'en'`),
+`minAge`, `maxAge`, `referenceDate` (defaults to today on every parse),
+and `messages` — per-code message overrides (`{minAge}` / `{maxAge}`
+placeholders are filled in for the age messages):
+
+```ts
+const schema = egyptIdSchema({
+  minAge: 21,
+  messages: {
+    'invalid-length': 'National ID must be exactly 14 digits.',
+    'too-young': 'You must be {minAge} or older to register.',
+  },
+});
+```
+
+Every issue carries a stable machine-readable code in
+`issue.params.egyptIdCode` — the core codes (`empty`, `non-digit`,
+`invalid-length`, `invalid-century`, `invalid-date`, `future-date`,
+`unknown-governorate`, `invalid-reference-date`) plus `too-young` /
+`too-old` from the age gate — so you can map codes to your own copy
+instead of using the built-in messages.
+
+### React Hook Form
+
+```tsx
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { egyptIdSchema } from '@mohmad-dev/egypt-id-js/zod';
+
+const formSchema = z.object({
+  name: z.string().min(2),
+  // Stored value is always the normalized 14-digit ID,
+  // even if the user types Arabic-Indic digits.
+  nationalId: egyptIdSchema({ minAge: 18, lang: 'ar' }),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export function RegistrationForm() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
+
+  return (
+    <form onSubmit={handleSubmit((values) => console.log(values))}>
+      <input {...register('name')} />
+      <input {...register('nationalId')} inputMode="numeric" dir="ltr" />
+      {errors.nationalId && <p>{errors.nationalId.message}</p>}
+      <button type="submit">Register</button>
+    </form>
+  );
+}
+```
+
+See [`examples/zod-form.mjs`](examples/zod-form.mjs) for a runnable
+Node example.
 
 ## API
 
@@ -636,118 +910,70 @@ EGYPT_GOVERNORATES['01']; // { ar: 'القاهرة', en: 'Cairo' }
 Object.entries(EGYPT_GOVERNORATES); // all 28 [code, { ar, en }] pairs, e.g. for a <select>
 ```
 
-## Zod schemas (`/zod` subpath)
+## FAQ
 
-If your app already uses [Zod](https://zod.dev) (v3.23+ or v4), import
-ready-made schemas from the `/zod` subpath. Zod is an **optional peer
-dependency**: the main entry stays zero-dependency, and nothing changes
-for non-Zod users.
+### Does a valid result mean the ID is real?
 
-```bash
-npm install @mohmad-dev/egypt-id-js zod
-```
+No. Validation is structural: 14 digits starting with `2` or `3`, a real
+calendar birth date that is not in the future, and a known governorate
+code. The final check digit is **not** verified — its algorithm is not
+publicly documented — and the library cannot confirm an ID was issued or
+belongs to the person presenting it. For anything security-sensitive,
+combine this with your own verification process.
 
-```ts
-import { z } from 'zod';
-import { egyptIdSchema, egyptIdInfoSchema } from '@mohmad-dev/egypt-id-js/zod';
+### Are Arabic-Indic digits supported?
 
-// String in -> normalized 14-digit string out.
-// Arabic-Indic digits (٠١٢٣), spaces and dashes are accepted.
-const nationalId = egyptIdSchema();
-nationalId.parse('٢٩٩٠١١٥٠١٠١٢٣٤'); // '29901150101234'
+Yes. `٢٩٩٠١١٥٠١٠١٢٣٤` and `29901150101234` are the same ID here.
+Extended Arabic-Indic digits (`۰۱۲۳…`), spaces, dashes, and invisible
+bidi marks from copy-pasted Arabic text are normalized away before
+validation, and results always use Western digits. `normalizeEgyptId`
+exposes the same cleanup for storage and comparison.
 
-// Age gate + Arabic error messages:
-const adultId = egyptIdSchema({ minAge: 18, lang: 'ar' });
+### Is my users' data sent anywhere?
 
-// String in -> parsed EgyptIdInfo out:
-const info = egyptIdInfoSchema().parse('29901150101234');
-// { id, birthDate: '1999-01-15', century: 1900, governorateCode: '01',
-//   governorateAr: 'القاهرة', governorateEn: 'Cairo', gender: 'male', age: 27 }
-```
+No. The package has zero runtime dependencies and makes no network
+calls; parsing happens entirely in your process or the user's browser.
+National IDs are still sensitive personal data — prefer storing only
+what you need (e.g. the derived birth date), and use `maskEgyptId`
+(`299*********34`) anywhere an ID appears in logs or admin UIs.
 
-Options for both schemas: `lang` (`'en'` | `'ar'`, default `'en'`),
-`minAge`, `maxAge`, `referenceDate` (defaults to today on every parse),
-and `messages` — per-code message overrides (`{minAge}` / `{maxAge}`
-placeholders are filled in for the age messages):
+### What do the parsed fields mean?
 
-```ts
-const schema = egyptIdSchema({
-  minAge: 21,
-  messages: {
-    'invalid-length': 'National ID must be exactly 14 digits.',
-    'too-young': 'You must be {minAge} or older to register.',
-  },
-});
-```
+Digit 1 is the birth century (`2` = 1900s, `3` = 2000s), digits 2–7 the
+birth date (`YYMMDD`), digits 8–9 the governorate of birth (`01` Cairo …
+`88` born outside Egypt; names in Arabic and English), digit 13 the
+gender (odd = male, even = female). `age` is whole years as of
+`referenceDate` (default today, computed in UTC so results are
+timezone-independent and testable). See [docs/id-format.md](docs/id-format.md).
 
-Every issue carries a stable machine-readable code in
-`issue.params.egyptIdCode` — the core codes (`empty`, `non-digit`,
-`invalid-length`, `invalid-century`, `invalid-date`, `future-date`,
-`unknown-governorate`, `invalid-reference-date`) plus `too-young` /
-`too-old` from the age gate — so you can map codes to your own copy
-instead of using the built-in messages.
+### Does it work in the browser and in Node.js?
 
-### React Hook Form
+Both. The package ships ESM and CommonJS builds with TypeScript types,
+is tree-shakeable (`sideEffects: false`), and uses no Node-only APIs, so
+the same import works in browsers, Next.js (client or server), React,
+and Express. Node.js 18+ is required on the server.
 
-```tsx
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { egyptIdSchema } from '@mohmad-dev/egypt-id-js/zod';
+### I'm using TypeScript — are types included?
 
-const formSchema = z.object({
-  name: z.string().min(2),
-  // Stored value is always the normalized 14-digit ID,
-  // even if the user types Arabic-Indic digits.
-  nationalId: egyptIdSchema({ minAge: 18, lang: 'ar' }),
-});
+Yes, types ship in the package; no `@types/...` install is needed.
+`parseEgyptId` returns an `EgyptIdInfo`, and helpers return `null`
+instead of throwing on invalid input, so `strict` null checks guide you.
 
-type FormValues = z.infer<typeof formSchema>;
+### Which function should I use?
 
-export function RegistrationForm() {
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(formSchema) });
+`isValidEgyptId` for a yes/no check, `parseEgyptId` when you want the
+fields (it throws on invalid input), `tryParseEgyptId` for the same
+fields without `try`/`catch`, and `validateEgyptIdDetailed` when your UI
+needs to explain *why* an ID failed, with stable error codes you map to
+your own Arabic or English messages. With Zod, use `egyptIdSchema` /
+`egyptIdInfoSchema` from `@mohmad-dev/egypt-id-js/zod`.
 
-  return (
-    <form onSubmit={handleSubmit((values) => console.log(values))}>
-      <input {...register('name')} />
-      <input {...register('nationalId')} inputMode="numeric" dir="ltr" />
-      {errors.nationalId && <p>{errors.nationalId.message}</p>}
-      <button type="submit">Register</button>
-    </form>
-  );
-}
-```
+### Is there a PHP/Laravel version?
 
-See [`examples/zod-form.mjs`](examples/zod-form.mjs) for a runnable
-Node example.
-
-## Examples
-
-Runnable, dependency-free examples live in [`examples/`](examples/README.md):
-form validation with Arabic error messages, auditing a CSV/spreadsheet
-import (rejected rows, duplicates, summary), and a framework-free API
-handler with an 18+ age gate that never echoes the full ID.
-
-## Example: validating a form field
-
-```ts
-import { parseEgyptId } from '@mohmad-dev/egypt-id-js';
-
-function validateNationalId(value: string): string | null {
-  try {
-    const result = parseEgyptId(value);
-    // Prefill the form from the ID:
-    // result.birthDate, result.governorateAr, result.gender
-    return null; // valid
-  } catch {
-    return 'الرقم القومي غير صحيح';
-  }
-}
-```
+Yes — the companion package
+[mohmad-dev/laravel-egypt-id](https://github.com/mohmad-dev/laravel-egypt-id)
+covers Laravel backends, so a Laravel API and a JS frontend can validate
+the same way.
 
 ## Features
 
@@ -778,6 +1004,7 @@ npm run examples
 
 ## Related packages
 
+- [`mohmad-dev/laravel-egypt-id`](https://github.com/mohmad-dev/laravel-egypt-id) — Laravel/PHP companion: validate the same Egyptian National IDs server-side
 - [`@mohmad-dev/arabic-helpers-js`](https://www.npmjs.com/package/@mohmad-dev/arabic-helpers-js) — Arabic text & Egyptian/Saudi data helpers: phones, dates, slugs, EGP money, plurals
 - [`@mohmad-dev/rtlguard`](https://www.npmjs.com/package/@mohmad-dev/rtlguard) — RTL / CSS logical-properties / bidi checker for CI (Next.js, React, Laravel)
 - [`@mohmad-dev/bidi-guard`](https://www.npmjs.com/package/@mohmad-dev/bidi-guard) — Arabic i18n & bidi QA for CI: locale drift, CLDR plurals, digit mix-ups
