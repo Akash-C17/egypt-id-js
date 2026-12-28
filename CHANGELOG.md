@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.30.0 — 2026-12-29
+
+- Add `getEgyptIdErrorMessage(code, locale = 'en')`: ready-to-show English
+  and Arabic messages for every `EgyptIdErrorCode`, so forms don't each
+  hand-write the same translation table. Returns `null` for unknown codes
+  or locales and never throws; messages never echo the ID itself. New
+  exported type `EgyptIdErrorLocale`.
+- Fix: the Zod schemas (`egyptIdSchema` / `egyptIdInfoSchema`) no longer
+  throw a `TypeError` on the first error message when `lang` is an
+  unrecognized value from untyped JavaScript (including inherited
+  `Object.prototype` names like `"constructor"` or `"__proto__"`); they
+  fall back to English messages and `safeParse` returns a normal failure.
+- Examples: Hono route-handler example (`examples/hono.mjs`), Zod + React
+  Hook Form signup example (thanks @zeyadsleem, #110), and an interactive
+  browser playground in `docs/playground.html` (thanks @zeyadsleem, #111).
+
 ## v1.29.0 — 2026-12-28
 
 - Add `@mohmad-dev/egypt-id-js/zod` subpath with `egyptIdSchema` and
