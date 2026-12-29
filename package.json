@@ -26,7 +26,7 @@
     "zod",
     "zod-schema"
   ],
-  "homepage": "https://github.com/mohmad-dev/egypt-id-js",
+  "homepage": "https://www.npmjs.com/package/@mohmad-dev/egypt-id-js",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mohmad-dev/egypt-id-js.git"
