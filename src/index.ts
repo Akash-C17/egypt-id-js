@@ -33,6 +33,7 @@ export {
   isBornInCentury,
   isBornInYear,
   isFemale,
+  isMinor,
   isValidEgyptId,
   isMale,
   maskEgyptId,

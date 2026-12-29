@@ -90,6 +90,7 @@ describe('public API surface (stability contract)', () => {
       'isBornOnWeekend',
       'isFemale',
       'isMale',
+      'isMinor',
       'isValidEgyptId',
       'maskEgyptId',
       'normalizeEgyptId',
