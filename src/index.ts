@@ -4,6 +4,7 @@ export {
   getAgeInMonths,
   getAgeGroup,
   getAgeInDays,
+  getAgeInWeeks,
   getBirthCentury,
   getBirthDate,
   getBirthMonthName,

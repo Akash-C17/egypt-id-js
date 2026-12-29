@@ -58,6 +58,7 @@ describe('public API surface (stability contract)', () => {
       'getAgeGroup',
       'getAgeInDays',
       'getAgeInMonths',
+      'getAgeInWeeks',
       'getBirthCentury',
       'getBirthDate',
       'getBirthDay',
