@@ -660,3 +660,32 @@ export function isBornBefore(nationalId: string, date: unknown): boolean {
   const birthDate = getBirthDate(nationalId);
   return birthDate !== null && birthDate < day;
 }
+
+/**
+ * Return true when a valid ID's birth date is strictly after the supplied
+ * UTC calendar date. Accepts a Date or a strict ISO YYYY-MM-DD string.
+ * Invalid input returns false.
+ */
+export function isBornAfter(nationalId: string, date: unknown): boolean {
+  let cutoff: Date;
+  if (typeof date === 'string') {
+    const day = resolveCalendarDay(date);
+    if (day === null) return false;
+    cutoff = new Date(`${day}T00:00:00Z`);
+  } else if (date instanceof Date) {
+    try {
+      cutoff = new Date(Date.prototype.getTime.call(date));
+    } catch {
+      return false;
+    }
+    if (Number.isNaN(cutoff.getTime())) return false;
+  } else {
+    return false;
+  }
+
+  const birthDate = getBirthDate(nationalId);
+  if (birthDate === null) return false;
+  // Compare calendar days, not times within the cutoff day.
+  cutoff.setUTCHours(0, 0, 0, 0);
+  return new Date(`${birthDate}T00:00:00Z`).getTime() > cutoff.getTime();
+}

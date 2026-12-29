@@ -24,6 +24,7 @@ export {
   getZodiacSign,
   isAdult,
   isBirthdayToday,
+  isBornAfter,
   isBornBefore,
   isBornOnDayOfMonth,
   isBornInMonth,
