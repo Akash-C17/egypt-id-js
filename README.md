@@ -483,6 +483,19 @@ getAgeInDays('29901150101234', '2000-01-15'); // 365
 getAgeInDays('invalid'); // null
 ```
 
+### `getAgeInWeeks(id: string, referenceDate?: Date | string): number | null`
+
+Returns the number of completed weeks of age from the birth date to the reference date (default today), built on `getAgeInDays`. Invalid IDs, invalid reference dates and birth dates after the reference date return `null`.
+
+```ts
+import { getAgeInWeeks } from '@mohmad-dev/egypt-id-js';
+
+// Fabricated ID fixture
+getAgeInWeeks('29901150101234', '1999-01-21'); // 0
+getAgeInWeeks('29901150101234', '1999-01-22'); // 1
+getAgeInWeeks('invalid'); // null
+```
+
 ### `getBirthMonth(id: string): number | null`
 
 Returns the birth month from 1 (January) to 12 (December), or `null` for an invalid ID.

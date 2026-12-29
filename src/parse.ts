@@ -601,6 +601,19 @@ export function getAgeInDays(
 }
 
 /**
+ * Count the completed weeks of age from the birth date to `referenceDate`
+ * (default today), or return `null` for invalid IDs, invalid reference dates
+ * and birth dates after the reference date.
+ */
+export function getAgeInWeeks(
+  nationalId: string,
+  referenceDate: Date | string = new Date(),
+): number | null {
+  const days = getAgeInDays(nationalId, referenceDate);
+  return days === null ? null : Math.floor(days / 7);
+}
+
+/**
  * Return `true` when the National ID is valid and the birth day of the month
  * equals `day` (an integer from 1 to 31), or `false` for non-matching days,
  * invalid IDs, or invalid day values.
